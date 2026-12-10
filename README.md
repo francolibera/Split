@@ -38,7 +38,7 @@ Roadmap de desarrollo
 
 [x] Hito 1: Configuración de entorno, inicialización con Expo + TypeScript y ejecución en emulador.
 
-[ ] Hito 2: Navegación tipada con React Navigation, pantallas base y listas con FlatList.
+[x] Hito 2: Navegación tipada con React Navigation, pantallas base y listas con FlatList.
 
 [ ] Hito 3: Modelado de dominio y algoritmo de simplificación de deudas.
 
