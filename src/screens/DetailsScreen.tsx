@@ -2,7 +2,7 @@ import type { RootStackParamList } from '../types/navigation';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { View, Text, Pressable, FlatList, StyleSheet, Button } from 'react-native';
 import {calculateGroupBalances, simplifyDebts} from '../domain/debtCalculator'
-import { useState, useCallback, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { GroupDetailResponse, getGroupsDetailById } from '../services/splitApi';
 import { Group, User, Expense } from '../types/domain';
 
@@ -11,33 +11,18 @@ type DetailsScreenProps = NativeStackScreenProps<RootStackParamList, 'Details'>;
 export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   const { groupId } = route.params;
 
-  const [detail, setDetail] = useState<GroupDetailResponse | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: detail,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+  } = useQuery({
+    queryKey: ['groupDetail', groupId],
+    queryFn: () => getGroupsDetailById(groupId),
+  });
 
-  const loadDetail = useCallback(
-    async (refreshing = false) => {
-      try {
-        if (refreshing) setIsRefreshing(true);
-        else setIsLoading(true);
-        setError(null);
-
-        const data = await getGroupsDetailById(groupId);
-        setDetail(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Error al cargar los detalles del grupo');
-      } finally {
-        setIsLoading(false);
-        setIsRefreshing(false);
-      }
-    },
-    [groupId]
-  );
-
-  useEffect(() => {
-    loadDetail();
-  }, [loadDetail]);
 
   if (isLoading) {
     return (
@@ -47,11 +32,13 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
     );
   }
 
-  if (error || !detail) { 
+  if (isError || !detail) { 
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorText}>Ocurrió un error: {error ?? 'Detalles del grupo no disponibles'}</Text>
-      <Button title="Reintentar" onPress={() => loadDetail()} />
+        <Text style={styles.errorText}>Ocurrió un error: {' '}
+          {error instanceof Error ? error.message : 'Grupo no encontrado'}
+        </Text>
+      <Button title="Reintentar" onPress={() => refetch()} />
       </View>
     );
   }
@@ -74,8 +61,8 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
       <FlatList
         data={expenses}
         keyExtractor={(item) => item.id}
-        refreshing={isRefreshing}
-        onRefresh={() => loadDetail(true)}
+        refreshing={isRefetching}
+        onRefresh={() => refetch()}
         ListHeaderComponent={
           <View>
             <Text style={styles.headerTitle}>{group?.name}</Text>

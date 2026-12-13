@@ -4,7 +4,7 @@ import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {CompositeScreenProps} from '@react-navigation/native';
 import {View, Text, Pressable, FlatList, StyleSheet, Button, ActivityIndicator } from 'react-native';
 import { Group, User, Expense } from '../types/domain';
-import { useEffect, useState, useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { getGroups } from '../services/splitApi';
 
 type HomeScreenProps = CompositeScreenProps<
@@ -13,30 +13,18 @@ type HomeScreenProps = CompositeScreenProps<
 >;
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: groups = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+  } = useQuery({
+    queryKey: ['groups'],
+    queryFn: getGroups,
+  });
 
-  const loadGroups = useCallback(async (refreshing = false) => {
-    try {
-      if (refreshing) setIsRefreshing(true);
-      else setIsLoading(true);
-      setError(null);
-      
-      const data = await getGroups();
-      setGroups(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al cargar los grupos');
-    } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadGroups();
-  }, [loadGroups]);
 
   if (isLoading) {
     return (
@@ -48,11 +36,13 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   }
 
   // 3. Estado de error con botón Reintentar
-  if (error) {
+  if (isError) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorText}>Ocurrió un error: {error}</Text>
-        <Button title="Reintentar" onPress={() => loadGroups()} />
+        <Text style={styles.errorText}>Ocurrió un error: {' '}
+          {error instanceof Error ? error.message : 'Error al cargar los grupos'}
+        </Text>
+        <Button title="Reintentar" onPress={() => refetch()} />
       </View>
     );
   }
@@ -62,8 +52,8 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       <FlatList
         data={groups}
         keyExtractor={(item) => item.id}
-        refreshing={isRefreshing}
-        onRefresh={() => loadGroups(true)}
+        refreshing={isRefetching}
+        onRefresh={() => refetch()}
         renderItem={({ item }) => (
           <Pressable
             style={styles.card}

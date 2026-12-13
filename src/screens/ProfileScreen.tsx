@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   View,
   Text,
@@ -25,35 +25,17 @@ type ProfileScreenProps = CompositeScreenProps<
 export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
   const userId = route.params?.userId ?? 'u1';
 
-  const [profile, setProfile] = useState<UserProfileResponse | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadProfile = useCallback(
-    async (refreshing = false) => {
-      try {
-        if (refreshing) setIsRefreshing(true);
-        else setIsLoading(true);
-        setError(null);
-
-        const data = await getUserProfileById(userId);
-        setProfile(data);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : 'Error al cargar el perfil'
-        );
-      } finally {
-        setIsLoading(false);
-        setIsRefreshing(false);
-      }
-    },
-    [userId]
-  );
-
-  useEffect(() => {
-    loadProfile();
-  }, [loadProfile]);
+  const {
+    data: profile,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+  } = useQuery({
+    queryKey: ['userProfile', userId],
+    queryFn: () => getUserProfileById(userId),
+  });
 
   if (isLoading) {
     return (
@@ -68,9 +50,10 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
     return (
       <View style={styles.centered}>
         <Text style={styles.errorText}>
-          Ocurrió un error: {error ?? 'Usuario no encontrado'}
+          Ocurrió un error: {''}
+          {error instanceof Error ? error.message : 'Perfil no disponible'}
         </Text>
-        <Button title="Reintentar" onPress={() => loadProfile()} />
+        <Button title="Reintentar" onPress={() => refetch()} />
       </View>
     );
   }
@@ -94,8 +77,8 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
       <FlatList
         data={userGroups}
         keyExtractor={(item) => item.id}
-        refreshing={isRefreshing}
-        onRefresh={() => loadProfile(true)}
+        refreshing={isRefetching}
+        onRefresh={() => refetch()}
         renderItem={({ item }) => (
           <Pressable
             style={styles.card}
