@@ -1,9 +1,21 @@
-import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import {
+  View,
+  Text,
+  FlatList,
+  Pressable,
+  ActivityIndicator,
+  Button,
+  StyleSheet,
+} from 'react-native';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { MainTabParamList, RootStackParamList } from '../types/navigation';
-import { MOCK_USERS, MOCK_GROUPS } from '../data/mockData';
+import {
+  getUserProfileById,
+  type UserProfileResponse,
+} from '../services/splitApi';
 
 type ProfileScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Profile'>,
@@ -12,8 +24,46 @@ type ProfileScreenProps = CompositeScreenProps<
 
 export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
   const userId = route.params?.userId ?? 'u1';
-  const user = MOCK_USERS.find((u) => u.id === userId) ?? MOCK_USERS[0];
-  const userGroups = MOCK_GROUPS.filter((g) => user.groups.includes(g.id));
+
+  const {
+    data: profile,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+  } = useQuery({
+    queryKey: ['userProfile', userId],
+    queryFn: () => getUserProfileById(userId),
+  });
+
+  if (isLoading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color="#2563eb" />
+        <Text style={styles.infoText}>Cargando perfil...</Text>
+      </View>
+    );
+  }
+
+  if (error || !profile) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.errorText}>
+          Ocurrió un error: {''}
+          {error instanceof Error ? error.message : 'Perfil no disponible'}
+        </Text>
+        <Button title="Reintentar" onPress={() => refetch()} />
+      </View>
+    );
+  }
+
+  const { user, userGroups, allUsers } = profile;
+
+  const getMemberNames = (memberIds: string[]) =>
+    memberIds
+      .map((id) => allUsers.find((u) => u.id === id)?.name ?? id)
+      .join(', ');
 
   return (
     <View style={styles.container}>
@@ -27,24 +77,25 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
       <FlatList
         data={userGroups}
         keyExtractor={(item) => item.id}
+        refreshing={isRefetching}
+        onRefresh={() => refetch()}
         renderItem={({ item }) => (
           <Pressable
             style={styles.card}
             onPress={() =>
               navigation.navigate('Details', {
                 groupId: item.id,
-                groupName: item.name,
               })
             }
           >
             <Text style={styles.cardTitle}>{item.name}</Text>
             <Text style={styles.cardSubtitle}>
-              Integrantes: {item.members.join(', ')}
+              Integrantes: {getMemberNames(item.memberIds)}
             </Text>
           </Pressable>
         )}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>No pertenecés a ningún grupo.</Text>
+          <Text style={styles.infoText}>No pertenecés a ningún grupo.</Text>
         }
       />
     </View>
@@ -53,6 +104,13 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: '#f5f5f5' },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+    backgroundColor: '#f5f5f5',
+  },
   profileCard: {
     backgroundColor: '#fff',
     padding: 20,
@@ -70,5 +128,6 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontSize: 16, fontWeight: '600' },
   cardSubtitle: { fontSize: 13, color: '#666', marginTop: 4 },
-  emptyText: { color: '#666', textAlign: 'center', marginTop: 20 },
+  infoText: { fontSize: 15, color: '#666', marginTop: 10, textAlign: 'center' },
+  errorText: { fontSize: 15, color: '#dc2626', marginBottom: 12, textAlign: 'center' },
 });

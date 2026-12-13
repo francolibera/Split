@@ -11,7 +11,7 @@ type MainTabParamList = {
 
 type RootStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList>;
-  Details: { groupId: string; groupName: string };
+  Details: { groupId: string };
 };
 
 
