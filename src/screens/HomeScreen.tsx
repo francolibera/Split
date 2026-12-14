@@ -6,6 +6,7 @@ import {View, Text, Pressable, FlatList, StyleSheet, Button, ActivityIndicator }
 import { Group, User, Expense } from '../types/domain';
 import { useQuery } from '@tanstack/react-query';
 import { getGroups } from '../services/splitApi';
+import { useFavoritesStore } from '../store/useFavoritesStore';
 
 type HomeScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Home'>,
@@ -13,6 +14,9 @@ type HomeScreenProps = CompositeScreenProps<
 >;
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
+  const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
+  const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
+
   const {
     data: groups = [],
     isLoading,
@@ -46,7 +50,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       </View>
     );
   }
-
+  
   return (
     <View style={styles.container}>
       <FlatList
@@ -54,7 +58,10 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
         keyExtractor={(item) => item.id}
         refreshing={isRefetching}
         onRefresh={() => refetch()}
-        renderItem={({ item }) => (
+        renderItem={({ item }) => {
+          const isFav = favoriteIds.includes(item.id);
+
+          return(
           <Pressable
             style={styles.card}
             onPress={() =>
@@ -63,11 +70,27 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
               })
             }
           >
-            <Text style={styles.title}>{item.name}</Text>
-            <Text style={styles.subtitle}>{item.memberIds.length} participantes</Text>
+          <View style={styles.cardHeader}>
+            <View>
+              <Text style={styles.title}>{item.name}</Text>
+              <Text style={styles.subtitle}>
+                {item.memberIds.length} participantes
+              </Text>
+            </View>
 
-          </Pressable>
-        )}
+            <Pressable
+              onPress={(e)=> {
+                e.stopPropagation();
+                toggleFavorite(item.id);
+              }}
+              hitSlop={8}
+            >
+              <Text style={styles.star}>{isFav ? '★' : '☆'}</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+            );
+          }}
         ListEmptyComponent={<Text style={styles.infoText}>No hay grupos todavía.</Text>}
       />
     </View>
@@ -89,8 +112,14 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 12,
   },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   title: { fontSize: 18, fontWeight: '600' },
   subtitle: { fontSize: 14, color: '#666', marginTop: 4 },
+  star: { fontSize: 24, color: '#eab308' },
   infoText: { fontSize: 15, color: '#666', marginTop: 10, textAlign: 'center' },
   errorText: { fontSize: 15, color: '#dc2626', marginBottom: 12, textAlign: 'center' },
 });

@@ -5,11 +5,15 @@ import {calculateGroupBalances, simplifyDebts} from '../domain/debtCalculator'
 import { useQuery } from '@tanstack/react-query';
 import { GroupDetailResponse, getGroupsDetailById } from '../services/splitApi';
 import { Group, User, Expense } from '../types/domain';
+import { useFavoritesStore } from '../store/useFavoritesStore';
 
 type DetailsScreenProps = NativeStackScreenProps<RootStackParamList, 'Details'>;
 
 export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   const { groupId } = route.params;
+  const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
+  const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
+  const isFav = favoriteIds.includes(groupId);
 
   const {
     data: detail,
@@ -66,7 +70,9 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
         ListHeaderComponent={
           <View>
             <Text style={styles.headerTitle}>{group?.name}</Text>
-
+            <Pressable onPress={() => toggleFavorite(group.id)} hitSlop={8}>
+              <Text style={styles.star}>{isFav ? '★' : '☆'}</Text>
+            </Pressable>
             <Text style={styles.sectionTitle}>Saldos del grupo</Text>
             <View style={styles.card}>
               {balances.map((b) => (
@@ -139,6 +145,8 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: '#f5f5f5' },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  star: { fontSize: 24, color: '#eab308' },
   centered: {
     flex: 1,
     justifyContent: 'center',
