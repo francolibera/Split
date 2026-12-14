@@ -22,7 +22,7 @@ export interface UserProfileResponse {
 
 async function fetchDatabase(): Promise<SplitApiResponse> {
 
-  await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate network delay
+ 
 
   const response = await fetch(API_URL);
   if (!response.ok) {

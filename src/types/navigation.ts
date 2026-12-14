@@ -5,6 +5,7 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 
 type MainTabParamList = {
   Home: undefined;
+  Favorites: undefined;
   Profile: { userId: string };
   Settings: { theme: 'light' | 'dark' };
 };
