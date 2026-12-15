@@ -22,6 +22,7 @@ type FavoritesScreenProps = CompositeScreenProps<
 
 export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
   const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
+  const hasHydrated = useFavoritesStore((state) => state.hasHydrated);
   const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
 
   const {
@@ -36,7 +37,7 @@ export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
     queryFn: getGroups,
   });
 
-  if (isLoading) {
+  if (isLoading || !hasHydrated) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color="#2563eb" />

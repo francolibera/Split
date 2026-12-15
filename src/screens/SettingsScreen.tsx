@@ -1,52 +1,46 @@
-import { View, Text, FlatList, StyleSheet } from 'react-native';
-import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import type { MainTabParamList } from '../types/navigation';
+import { View, Text, Button, Alert, StyleSheet } from 'react-native';
+import { useFavoritesStore } from '../store/useFavoritesStore';
 
-type SettingsScreenProps = BottomTabScreenProps<MainTabParamList, 'Settings'>;
+export function SettingsScreen() {
+  const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
+  const clearFavorites = useFavoritesStore((state) => state.clearFavorites);
 
-interface SettingOption {
-  id: string;
-  label: string;
-  value: string;
-}
-
-export function SettingsScreen({ route }: SettingsScreenProps) {
-  const theme = route.params?.theme ?? 'light';
-
-  const settingsOptions: SettingOption[] = [
-    { id: 's1', label: 'Tema de la aplicación', value: theme === 'dark' ? 'Oscuro' : 'Claro' },
-    { id: 's2', label: 'Moneda principal', value: 'ARS ($)' },
-    { id: 's3', label: 'Notificaciones de gastos', value: 'Activadas' },
-    { id: 's4', label: 'Versión de Split', value: '1.0.0 (Hito 2)' },
-  ];
+  const handleConfirmClear = () => {
+    Alert.alert(
+      'Borrar favoritos',
+      '¿Estás seguro de que querés quitar todos tus grupos favoritos?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Borrar',
+          style: 'destructive',
+          onPress: () => clearFavorites(),
+        },
+      ]
+    );
+  };
 
   return (
     <View style={styles.container}>
-      <FlatList
-        data={settingsOptions}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Text style={styles.label}>{item.label}</Text>
-            <Text style={styles.value}>{item.value}</Text>
-          </View>
-        )}
-      />
+      <View style={styles.card}>
+        <Text style={styles.title}>Datos guardados</Text>
+        <Text style={styles.subtitle}>
+          Tenés {favoriteIds.length} grupo(s) marcado(s) como favorito.
+        </Text>
+        <Button
+          title="Borrar favoritos"
+          color="#dc2626"
+          disabled={favoriteIds.length === 0}
+          onPress={handleConfirmClear}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: '#f5f5f5' },
-  card: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 10,
-    marginBottom: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  label: { fontSize: 16, fontWeight: '500', color: '#111' },
-  value: { fontSize: 14, color: '#666', fontWeight: '600' },
+  card: { backgroundColor: '#fff', padding: 16, borderRadius: 10 },
+  title: { fontSize: 18, fontWeight: '600', marginBottom: 6 },
+  subtitle: { fontSize: 14, color: '#666', marginBottom: 14 },
 });
