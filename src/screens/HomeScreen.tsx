@@ -1,12 +1,20 @@
-import type {NativeStackScreenProps} from '@react-navigation/native-stack';
-import {MainTabParamList, RootStackParamList, } from '../types/navigation';
-import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {CompositeScreenProps} from '@react-navigation/native';
-import {View, Text, Pressable, FlatList, StyleSheet, Button, ActivityIndicator } from 'react-native';
-import { Group, User, Expense } from '../types/domain';
+import {
+  View,
+  Text,
+  Pressable,
+  FlatList,
+  StyleSheet,
+  Button,
+  ActivityIndicator,
+} from 'react-native';
 import { useQuery } from '@tanstack/react-query';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { CompositeScreenProps } from '@react-navigation/native';
+import type { MainTabParamList, RootStackParamList } from '../types/navigation';
 import { getGroups } from '../services/splitApi';
 import { useFavoritesStore } from '../store/useFavoritesStore';
+import { useTheme } from '../context/ThemeContext';
 
 type HomeScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Home'>,
@@ -14,6 +22,7 @@ type HomeScreenProps = CompositeScreenProps<
 >;
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
+  const { theme } = useTheme();
   const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
   const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
 
@@ -29,30 +38,46 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     queryFn: getGroups,
   });
 
-
   if (isLoading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#2563eb" />
-        <Text style={styles.infoText}>Cargando grupos...</Text>
+      <View
+        style={[
+          styles.centered,
+          { backgroundColor: theme.colors.background, padding: theme.spacing.md },
+        ]}
+      >
+        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
+          Cargando grupos...
+        </Text>
       </View>
     );
   }
 
-  // 3. Estado de error con botón Reintentar
   if (isError) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>Ocurrió un error: {' '}
+      <View
+        style={[
+          styles.centered,
+          { backgroundColor: theme.colors.background, padding: theme.spacing.md },
+        ]}
+      >
+        <Text style={[styles.errorText, { color: theme.colors.danger }]}>
+          Ocurrió un error:{' '}
           {error instanceof Error ? error.message : 'Error al cargar los grupos'}
         </Text>
-        <Button title="Reintentar" onPress={() => refetch()} />
+        <Button title="Reintentar" color={theme.colors.primary} onPress={() => refetch()} />
       </View>
     );
   }
-  
+
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.colors.background, padding: theme.spacing.md },
+      ]}
+    >
       <FlatList
         data={groups}
         keyExtractor={(item) => item.id}
@@ -61,65 +86,79 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
         renderItem={({ item }) => {
           const isFav = favoriteIds.includes(item.id);
 
-          return(
-          <Pressable
-            style={styles.card}
-            onPress={() =>
-              navigation.navigate('Details', {
-                groupId: item.id
-              })
-            }
-          >
-          <View style={styles.cardHeader}>
-            <View>
-              <Text style={styles.title}>{item.name}</Text>
-              <Text style={styles.subtitle}>
-                {item.memberIds.length} participantes
-              </Text>
-            </View>
-
+          return (
             <Pressable
-              onPress={(e)=> {
-                e.stopPropagation();
-                toggleFavorite(item.id);
-              }}
-              hitSlop={8}
+              style={[
+                styles.card,
+                {
+                  backgroundColor: theme.colors.card,
+                  padding: theme.spacing.md,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+              onPress={() =>
+                navigation.navigate('Details', {
+                  groupId: item.id,
+                })
+              }
             >
-              <Text style={styles.star}>{isFav ? '★' : '☆'}</Text>
+              <View style={styles.cardHeader}>
+                <View>
+                  <Text
+                    style={[
+                      styles.title,
+                      { color: theme.colors.text, fontSize: theme.fontSize.lg },
+                    ]}
+                  >
+                    {item.name}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.subtitle,
+                      { color: theme.colors.textSecondary, fontSize: theme.fontSize.sm },
+                    ]}
+                  >
+                    {item.memberIds.length} participantes
+                  </Text>
+                </View>
+
+                <Pressable
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    toggleFavorite(item.id);
+                  }}
+                  hitSlop={8}
+                >
+                  <Text style={[styles.star, { color: theme.colors.star }]}>
+                    {isFav ? '★' : '☆'}
+                  </Text>
+                </Pressable>
+              </View>
             </Pressable>
-          </View>
-        </Pressable>
-            );
-          }}
-        ListEmptyComponent={<Text style={styles.infoText}>No hay grupos todavía.</Text>}
+          );
+        }}
+        ListEmptyComponent={
+          <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
+            No hay grupos todavía.
+          </Text>
+        }
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: '#f5f5f5' },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
-    backgroundColor: '#f5f5f5',
-  },
-  card: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 10,
-    marginBottom: 12,
-  },
+  container: { flex: 1 },
+  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  card: { borderRadius: 10, marginBottom: 12, borderWidth: 1 },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  title: { fontSize: 18, fontWeight: '600' },
-  subtitle: { fontSize: 14, color: '#666', marginTop: 4 },
-  star: { fontSize: 24, color: '#eab308' },
-  infoText: { fontSize: 15, color: '#666', marginTop: 10, textAlign: 'center' },
-  errorText: { fontSize: 15, color: '#dc2626', marginBottom: 12, textAlign: 'center' },
+  title: { fontWeight: '600' },
+  subtitle: { marginTop: 4 },
+  star: { fontSize: 24 },
+  infoText: { fontSize: 15, marginTop: 10, textAlign: 'center' },
+  errorText: { fontSize: 15, marginBottom: 12, textAlign: 'center' },
 });

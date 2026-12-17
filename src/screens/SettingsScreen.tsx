@@ -1,7 +1,16 @@
-import { View, Text, Button, Alert, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Button, Alert, StyleSheet } from 'react-native';
 import { useFavoritesStore } from '../store/useFavoritesStore';
+import { useTheme } from '../context/ThemeContext';
+import type { ThemeMode } from '../theme/themes';
+
+const THEME_OPTIONS: { label: string; value: ThemeMode }[] = [
+  { label: 'Sistema', value: 'system' },
+  { label: 'Claro', value: 'light' },
+  { label: 'Oscuro', value: 'dark' },
+];
 
 export function SettingsScreen() {
+  const { theme, mode, setMode } = useTheme();
   const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
   const clearFavorites = useFavoritesStore((state) => state.clearFavorites);
 
@@ -21,15 +30,106 @@ export function SettingsScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Datos guardados</Text>
-        <Text style={styles.subtitle}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.colors.background, padding: theme.spacing.md },
+      ]}
+    >
+      <View
+        style={[
+          styles.card,
+          {
+            backgroundColor: theme.colors.card,
+            padding: theme.spacing.md,
+            marginBottom: theme.spacing.md,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles.title,
+            { color: theme.colors.text, fontSize: theme.fontSize.lg },
+          ]}
+        >
+          Apariencia
+        </Text>
+        <Text
+          style={[
+            styles.subtitle,
+            {
+              color: theme.colors.textSecondary,
+              fontSize: theme.fontSize.sm,
+              marginBottom: theme.spacing.sm,
+            },
+          ]}
+        >
+          Elegí el tema de la aplicación:
+        </Text>
+
+        <View style={styles.optionsRow}>
+          {THEME_OPTIONS.map((option) => {
+            const isSelected = mode === option.value;
+            return (
+              <Pressable
+                key={option.value}
+                onPress={() => setMode(option.value)}
+                style={[
+                  styles.optionButton,
+                  {
+                    borderColor: isSelected
+                      ? theme.colors.primary
+                      : theme.colors.border,
+                    backgroundColor: isSelected
+                      ? theme.colors.primary
+                      : 'transparent',
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: isSelected ? theme.colors.card : theme.colors.text,
+                    fontWeight: isSelected ? '700' : '500',
+                    fontSize: theme.fontSize.sm,
+                  }}
+                >
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.colors.card, padding: theme.spacing.md },
+        ]}
+      >
+        <Text
+          style={[
+            styles.title,
+            { color: theme.colors.text, fontSize: theme.fontSize.lg },
+          ]}
+        >
+          Datos guardados
+        </Text>
+        <Text
+          style={[
+            styles.subtitle,
+            {
+              color: theme.colors.textSecondary,
+              fontSize: theme.fontSize.sm,
+              marginBottom: theme.spacing.md,
+            },
+          ]}
+        >
           Tenés {favoriteIds.length} grupo(s) marcado(s) como favorito.
         </Text>
         <Button
           title="Borrar favoritos"
-          color="#dc2626"
+          color={theme.colors.danger}
           disabled={favoriteIds.length === 0}
           onPress={handleConfirmClear}
         />
@@ -39,8 +139,16 @@ export function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: '#f5f5f5' },
-  card: { backgroundColor: '#fff', padding: 16, borderRadius: 10 },
-  title: { fontSize: 18, fontWeight: '600', marginBottom: 6 },
-  subtitle: { fontSize: 14, color: '#666', marginBottom: 14 },
+  container: { flex: 1 },
+  card: { borderRadius: 10 },
+  title: { fontWeight: '600', marginBottom: 6 },
+  subtitle: {},
+  optionsRow: { flexDirection: 'row', gap: 8 },
+  optionButton: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
 });

@@ -14,6 +14,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { MainTabParamList, RootStackParamList } from '../types/navigation';
 import { getGroups } from '../services/splitApi';
 import { useFavoritesStore } from '../store/useFavoritesStore';
+import { useTheme } from '../context/ThemeContext';
 
 type FavoritesScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Favorites'>,
@@ -21,6 +22,7 @@ type FavoritesScreenProps = CompositeScreenProps<
 >;
 
 export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
+  const { theme } = useTheme();
   const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
   const hasHydrated = useFavoritesStore((state) => state.hasHydrated);
   const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
@@ -39,21 +41,33 @@ export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
 
   if (isLoading || !hasHydrated) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#2563eb" />
-        <Text style={styles.infoText}>Cargando favoritos...</Text>
+      <View
+        style={[
+          styles.centered,
+          { backgroundColor: theme.colors.background, padding: theme.spacing.md },
+        ]}
+      >
+        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
+          Cargando favoritos...
+        </Text>
       </View>
     );
   }
 
   if (isError) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>
+      <View
+        style={[
+          styles.centered,
+          { backgroundColor: theme.colors.background, padding: theme.spacing.md },
+        ]}
+      >
+        <Text style={[styles.errorText, { color: theme.colors.danger }]}>
           Ocurrió un error:{' '}
           {error instanceof Error ? error.message : 'Error al cargar datos'}
         </Text>
-        <Button title="Reintentar" onPress={() => refetch()} />
+        <Button title="Reintentar" color={theme.colors.primary} onPress={() => refetch()} />
       </View>
     );
   }
@@ -61,7 +75,12 @@ export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
   const favoriteGroups = groups.filter((g) => favoriteIds.includes(g.id));
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.colors.background, padding: theme.spacing.md },
+      ]}
+    >
       <FlatList
         data={favoriteGroups}
         keyExtractor={(item) => item.id}
@@ -69,13 +88,32 @@ export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
         onRefresh={() => refetch()}
         renderItem={({ item }) => (
           <Pressable
-            style={styles.card}
+            style={[
+              styles.card,
+              {
+                backgroundColor: theme.colors.card,
+                padding: theme.spacing.md,
+                borderColor: theme.colors.border,
+              },
+            ]}
             onPress={() => navigation.navigate('Details', { groupId: item.id })}
           >
             <View style={styles.cardHeader}>
               <View>
-                <Text style={styles.title}>{item.name}</Text>
-                <Text style={styles.subtitle}>
+                <Text
+                  style={[
+                    styles.title,
+                    { color: theme.colors.text, fontSize: theme.fontSize.lg },
+                  ]}
+                >
+                  {item.name}
+                </Text>
+                <Text
+                  style={[
+                    styles.subtitle,
+                    { color: theme.colors.textSecondary, fontSize: theme.fontSize.sm },
+                  ]}
+                >
                   {item.memberIds.length} participantes
                 </Text>
               </View>
@@ -87,15 +125,22 @@ export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
                 }}
                 hitSlop={8}
               >
-                <Text style={styles.star}>★</Text>
+                <Text style={[styles.star, { color: theme.colors.star }]}>★</Text>
               </Pressable>
             </View>
           </Pressable>
         )}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>Todavía no tenés grupos favoritos</Text>
-            <Text style={styles.infoText}>
+            <Text
+              style={[
+                styles.emptyTitle,
+                { color: theme.colors.text, fontSize: theme.fontSize.md },
+              ]}
+            >
+              Todavía no tenés grupos favoritos
+            </Text>
+            <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
               Tocá la estrella ☆ en Inicio o en el detalle de un grupo para tenerlo a mano acá.
             </Text>
           </View>
@@ -106,30 +151,19 @@ export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: '#f5f5f5' },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
-    backgroundColor: '#f5f5f5',
-  },
+  container: { flex: 1 },
+  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   emptyContainer: { marginTop: 40, alignItems: 'center', paddingHorizontal: 20 },
-  emptyTitle: { fontSize: 17, fontWeight: '600', color: '#111', marginBottom: 6 },
-  card: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 10,
-    marginBottom: 12,
-  },
+  emptyTitle: { fontWeight: '600', marginBottom: 6 },
+  card: { borderRadius: 10, marginBottom: 12, borderWidth: 1 },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  title: { fontSize: 18, fontWeight: '600' },
-  subtitle: { fontSize: 14, color: '#666', marginTop: 4 },
-  star: { fontSize: 24, color: '#eab308' },
-  infoText: { fontSize: 15, color: '#666', marginTop: 6, textAlign: 'center' },
-  errorText: { fontSize: 15, color: '#dc2626', marginBottom: 12, textAlign: 'center' },
+  title: { fontWeight: '600' },
+  subtitle: { marginTop: 4 },
+  star: { fontSize: 24 },
+  infoText: { fontSize: 15, marginTop: 6, textAlign: 'center' },
+  errorText: { fontSize: 15, marginBottom: 12, textAlign: 'center' },
 });
