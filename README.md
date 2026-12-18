@@ -1,64 +1,148 @@
-Split
+<div align="center">
 
-Aplicación móvil desarrollada con React Native, Expo y TypeScript para dividir gastos compartidos entre amigos y calcular cómo saldar las cuentas con la menor cantidad de transferencias posibles.
+# 💸 Split
 
-Requisitos previos
+**Dividí gastos con amigos y saldá las cuentas con la menor cantidad de transferencias posible.**
 
-Node.js (v22.13 LTS o superior; requerido por Expo SDK 58)
+Aplicación móvil desarrollada con **React Native**, **Expo** y **TypeScript**.
 
-pnpm (gestor de paquetes)
+[![Expo SDK](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)](https://expo.dev)
+[![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black)](https://reactnative.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Android Studio (con un emulador configurado) o la app Expo Go instalada en un dispositivo físico Android/iOS.
+[📥 Descargar APK](https://expo.dev/artifacts/eas/Y1djO7MrusMSYq7_qpdodu6Yp2vCPEGvoKMWLeU4oIs.apk) · [🔎 Ver build en Expo](https://expo.dev/accounts/francolibera/projects/God/builds/e3b92cca-bebe-409e-bbcd-b6212064f070) · [📂 Repositorio](https://github.com/francolibera/Split)
 
-Cómo inicializar y correr el proyecto
+</div>
 
-Clonar el repositorio e ingresar a la carpeta:
+---
 
-git clone <https://github.com/francolibera/Split>
-cd Split
+## 📱 Sobre la app
 
-Instalar las dependencias:
-(El proyecto incluye un archivo .npmrc con node-linker=hoisted para asegurar la compatibilidad entre pnpm y Metro Bundler).
+**Split** es una app para organizar gastos compartidos entre amigos: grupos, gastos, favoritos y perfiles. Muestra los datos desde una API pública (un JSON alojado en GitHub), permite guardar favoritos en el dispositivo y adapta toda la interfaz a tema claro u oscuro.
 
-pnpm install
+## 📥 Descarga instalable (Android)
 
-Iniciar el servidor de desarrollo de Expo:
+> **Último APK (Hito 8):** [Descargar APK](https://expo.dev/artifacts/eas/Y1djO7MrusMSYq7_qpdodu6Yp2vCPEGvoKMWLeU4oIs.apk)  
+> **Página del build:** [Ver en Expo](https://expo.dev/accounts/francolibera/projects/God/builds/e3b92cca-bebe-409e-bbcd-b6212064f070)
 
-pnpm expo start
+1. Abrí el link de descarga desde tu teléfono Android.
+2. Descargá el archivo `.apk` y permití la instalación de apps de origen desconocido si el sistema lo pide.
+3. Abrí la app: debería aparecer con el nombre **Split**, su ícono propio y su splash screen.
 
-Abrir la aplicación:
+También se puede instalar desde la computadora con `adb`:
 
-En emulador Android: Con el emulador encendido, presioná la tecla a en la terminal.
-
-En dispositivo físico: Escaneá el código QR desde la app Expo Go (conectado a la misma red Wi-Fi).
-
-Build instalable (Android / APK)
-
-El perfil `preview` de `eas.json` genera un APK instalable directamente en un dispositivo o emulador Android (no un AAB de Play Store).
-
-Requisitos: tener una cuenta de Expo e iniciar sesión con `eas login`.
-
-Generar el APK:
-
-eas build -p android --profile preview
-
-Al finalizar, EAS muestra el link de descarga del APK. También se puede instalar por `adb`:
-
+```bash
 adb install ruta/al/archivo.apk
+```
 
-Descarga del APK (Hito 8): https://expo.dev/artifacts/eas/Y1djO7MrusMSYq7_qpdodu6Yp2vCPEGvoKMWLeU4oIs.apk
+## ✨ Funcionalidades
 
-Página del build: https://expo.dev/accounts/francolibera/projects/God/builds/e3b92cca-bebe-409e-bbcd-b6212064f070
+- 🗂️ Lista de grupos y gastos obtenida desde una API.
+- 🔍 Pantalla de detalle que consulta el dato por `id`.
+- ⭐ Favoritos compartidos entre pantallas y persistidos en el dispositivo.
+- ⚙️ Pantalla de ajustes con opción para borrar favoritos.
+- 🎨 Tema claro, oscuro o automático según el sistema.
+- 📱 Build instalable para Android mediante EAS Build.
 
-Roadmap de desarrollo
+## 🛠️ Stack tecnológico
 
-[x] Hito 0: Fundamentos de JavaScript, TypeScript y React (NOTAS.md).
+| Área | Tecnología |
+| --- | --- |
+| Framework | Expo SDK 58 + React Native 0.88 |
+| Lenguaje | TypeScript |
+| Navegación | React Navigation (stack + bottom tabs) |
+| Datos remotos | TanStack Query + `fetch` |
+| Estado global | Zustand |
+| Persistencia local | AsyncStorage |
+| Temas | Context API + `useColorScheme` |
+| Builds | EAS Build |
+| Tests | Vitest |
 
-[x] Hito 1: Configuración de entorno, inicialización con Expo + TypeScript y ejecución en emulador.
+## 📋 Requisitos previos
 
-[x] Hito 2: Navegación tipada con React Navigation, pantallas base y listas con FlatList.
+- **Node.js** v22.13 LTS o superior (requerido por Expo SDK 58)
+- **pnpm** como gestor de paquetes
+- **Android Studio** con un emulador configurado, o la app **Expo Go** en un dispositivo físico
+- Una cuenta de **Expo** (solo para generar builds con EAS)
 
-[ ] Hito 3: Modelado de dominio y algoritmo de simplificación de deudas.
+## 🚀 Cómo correr el proyecto
 
-[ ] Hito 4: Manejo de estado global y persistencia local.
-[x] Hito 8: Build instalable (APK).
+```bash
+git clone https://github.com/francolibera/Split.git
+cd Split
+pnpm install
+pnpm expo start
+```
+
+> El proyecto incluye un archivo `.npmrc` con `node-linker=hoisted` para asegurar la compatibilidad entre pnpm y Metro Bundler.
+
+Una vez iniciado el servidor de Expo:
+
+| Plataforma | Cómo abrirla |
+| --- | --- |
+| Emulador Android | Con el emulador encendido, presioná `a` en la terminal. |
+| Dispositivo físico | Escaneá el código QR desde **Expo Go** (misma red Wi-Fi). |
+
+## 📜 Scripts disponibles
+
+| Comando | Descripción |
+| --- | --- |
+| `pnpm start` / `pnpm expo start` | Inicia el servidor de desarrollo de Expo. |
+| `pnpm android` | Inicia Expo y abre la app en Android. |
+| `pnpm ios` | Inicia Expo y abre la app en iOS. |
+| `pnpm web` | Inicia Expo en modo web. |
+| `pnpm test` | Ejecuta los tests con Vitest. |
+| `npx tsc --noEmit` | Verifica los tipos de TypeScript. |
+
+## 📦 Generar un APK
+
+El perfil `preview` de `eas.json` genera un **APK instalable** directamente en un dispositivo o emulador (no un `.aab` de Play Store).
+
+```bash
+eas login
+eas build -p android --profile preview
+```
+
+Al finalizar, EAS muestra el link de descarga del APK.
+
+## 🗺️ Roadmap
+
+| Hito | Tema | Estado |
+| :---: | --- | :---: |
+| 0 | Fundamentos de JavaScript, TypeScript y React (`NOTAS.md`) | ✅ Completado |
+| 1 | App corriendo en el emulador | ✅ Completado |
+| 2 | Pantallas y navegación | ✅ Completado |
+| 3 | Datos reales de una API | ✅ Completado |
+| 4 | Favoritos | ✅ Completado |
+| 5 | Persistencia de favoritos con AsyncStorage | ✅ Completado |
+| 6 | Formulario con validación | ⬜ Pendiente |
+| 7 | Tema claro y oscuro | ✅ Completado |
+| 8 | Build instalable (APK) | ✅ Completado |
+
+## 📁 Estructura del proyecto
+
+```text
+Split/
+├── api/
+│   └── data.json              # Datos servidos como API
+├── assets/                    # Íconos, splash e imágenes
+├── src/
+│   ├── context/               # ThemeProvider y useTheme
+│   ├── data/                  # Datos de ejemplo
+│   ├── domain/                # Lógica de cálculo de deudas y tests
+│   ├── navigation/            # Stack y tabs de React Navigation
+│   ├── screens/               # Inicio, Detalle, Favoritos, Perfil, Ajustes
+│   ├── services/              # Consumo de la API
+│   ├── store/                 # Store de Zustand
+│   ├── theme/                 # Temas claro y oscuro
+│   └── types/                 # Tipos de dominio y navegación
+├── app.json                   # Configuración de Expo
+├── eas.json                   # Perfiles de EAS Build
+├── App.tsx
+└── NOTAS.md                   # Apuntes de los fundamentos
+```
+
+## 📄 Licencia
+
+Este proyecto está bajo la licencia MIT. Ver [LICENSE](LICENSE) para más detalles.
