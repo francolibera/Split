@@ -4,7 +4,7 @@ Aplicación móvil desarrollada con React Native, Expo y TypeScript para dividir
 
 Requisitos previos
 
-Node.js (v20 LTS o superior)
+Node.js (v22.13 LTS o superior; requerido por Expo SDK 58)
 
 pnpm (gestor de paquetes)
 
@@ -32,6 +32,24 @@ En emulador Android: Con el emulador encendido, presioná la tecla a en la termi
 
 En dispositivo físico: Escaneá el código QR desde la app Expo Go (conectado a la misma red Wi-Fi).
 
+Build instalable (Android / APK)
+
+El perfil `preview` de `eas.json` genera un APK instalable directamente en un dispositivo o emulador Android (no un AAB de Play Store).
+
+Requisitos: tener una cuenta de Expo e iniciar sesión con `eas login`.
+
+Generar el APK:
+
+eas build -p android --profile preview
+
+Al finalizar, EAS muestra el link de descarga del APK. También se puede instalar por `adb`:
+
+adb install ruta/al/archivo.apk
+
+Descarga del APK (Hito 8): https://expo.dev/artifacts/eas/Y1djO7MrusMSYq7_qpdodu6Yp2vCPEGvoKMWLeU4oIs.apk
+
+Página del build: https://expo.dev/accounts/francolibera/projects/God/builds/e3b92cca-bebe-409e-bbcd-b6212064f070
+
 Roadmap de desarrollo
 
 [x] Hito 0: Fundamentos de JavaScript, TypeScript y React (NOTAS.md).
@@ -43,3 +61,4 @@ Roadmap de desarrollo
 [ ] Hito 3: Modelado de dominio y algoritmo de simplificación de deudas.
 
 [ ] Hito 4: Manejo de estado global y persistencia local.
+[x] Hito 8: Build instalable (APK).
