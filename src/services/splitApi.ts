@@ -1,7 +1,13 @@
-import { User, Group, Expense } from '../types/domain';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { User, Group, Expense } from "../types/domain";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const API_URL = "https://raw.githubusercontent.com/francolibera/Split/refs/heads/main/api/data.json";
+const API_URL =
+  "https://raw.githubusercontent.com/francolibera/Split/refs/heads/main/api/data.json";
+
+// apiClient
+// services
+// llaman a los endpoints
+// apiClient.users.getById
 
 export interface SplitApiResponse {
   users: User[];
@@ -22,8 +28,6 @@ export interface UserProfileResponse {
 }
 
 async function fetchDatabase(): Promise<SplitApiResponse> {
-
-
   const response = await fetch(API_URL);
   if (!response.ok) {
     throw new Error(`Error fetching data: ${response.statusText}`);
@@ -38,7 +42,7 @@ export async function getGroups(): Promise<Group[]> {
 }
 
 export async function getGroupsById(
-  groupId: string
+  groupId: string,
 ): Promise<GroupDetailResponse> {
   const db = await fetchDatabase();
   const group = db.groups.find((g) => g.id === groupId);
@@ -50,7 +54,7 @@ export async function getGroupsById(
 }
 
 export async function getGroupsDetailById(
-  groupId: string
+  groupId: string,
 ): Promise<GroupDetailResponse> {
   const db = await fetchDatabase();
   const group = db.groups.find((g) => g.id === groupId);
@@ -63,13 +67,13 @@ export async function getGroupsDetailById(
 }
 
 export async function getUserProfileById(
-  userId: string
+  userId: string,
 ): Promise<UserProfileResponse> {
   const db = await fetchDatabase();
   const user = db.users.find((u) => u.id === userId) ?? db.users[0];
 
   if (!user) {
-    throw new Error('No se encontró el usuario');
+    throw new Error("No se encontró el usuario");
   }
 
   const userGroups = db.groups.filter((g) => g.memberIds.includes(user.id));

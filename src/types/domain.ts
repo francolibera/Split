@@ -1,3 +1,7 @@
+// Domain Types - un archivo por tipo del estilo
+// user.types.ts
+// Si quisieras tener un monorepo yo me extraeria esto
+// a un paquete de (domain).
 export interface User {
   id: string;
   name: string;

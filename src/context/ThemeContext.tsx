@@ -5,18 +5,18 @@ import {
   useState,
   useMemo,
   type ReactNode,
-} from 'react';
-import { useColorScheme } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { StatusBar } from 'expo-status-bar';
+} from "react";
+import { useColorScheme } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { StatusBar } from "expo-status-bar";
 import {
   lightTheme,
   darkTheme,
   type Theme,
   type ThemeMode,
-} from '../theme/themes';
+} from "../theme/themes";
 
-const THEME_STORAGE_KEY = 'split-theme-mode';
+const THEME_STORAGE_KEY = "split-theme-mode";
 
 interface ThemeContextValue {
   theme: Theme;
@@ -28,14 +28,14 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const systemColorScheme = useColorScheme();
-  const [mode, setModeState] = useState<ThemeMode>('system');
+  const [mode, setModeState] = useState<ThemeMode>("system");
   const [isLoaded, setIsLoaded] = useState(false);
 
   // Cargar preferencia guardada al iniciar
   useEffect(() => {
     AsyncStorage.getItem(THEME_STORAGE_KEY)
       .then((saved) => {
-        if (saved === 'light' || saved === 'dark' || saved === 'system') {
+        if (saved === "light" || saved === "dark" || saved === "system") {
           setModeState(saved);
         }
       })
@@ -49,16 +49,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   // Resolver si corresponde claro u oscuro
   const theme = useMemo(() => {
-    if (mode === 'light') return lightTheme;
-    if (mode === 'dark') return darkTheme;
-    return systemColorScheme === 'dark' ? darkTheme : lightTheme;
+    if (mode === "light") return lightTheme;
+    if (mode === "dark") return darkTheme;
+    return systemColorScheme === "dark" ? darkTheme : lightTheme;
   }, [mode, systemColorScheme]);
 
   if (!isLoaded) return null;
 
   return (
     <ThemeContext.Provider value={{ theme, mode, setMode }}>
-      <StatusBar style={theme.isDark ? 'light' : 'dark'} />
+      <StatusBar style={theme.isDark ? "light" : "dark"} />
       {children}
     </ThemeContext.Provider>
   );
@@ -67,9 +67,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 export function useTheme(): ThemeContextValue {
   const context = useContext(ThemeContext);
   if (!context) {
-    throw new Error('useTheme debe usarse dentro de un ThemeProvider');
+    throw new Error("useTheme debe usarse dentro de un ThemeProvider");
   }
   return context;
 }
 
+// _Provider
 
+// Provider.tsx
+// store
+// getters
+// setters
+// types

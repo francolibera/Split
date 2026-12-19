@@ -4,6 +4,10 @@
   "main": "index.ts",
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
+    // Esta bueno siempre tener la version exacta sin ~ o ^ para que no se actualice automaticamente y no te introduzca un bug
+    "expo-audio": "~16.0.12",
+    "expo-av": "~16.0.12",
+    "expo-av": "~16.0.12",
     "@react-navigation/bottom-tabs": "^7.22.1",
     "@react-navigation/native": "^7.5.3",
     "@react-navigation/native-stack": "^7.21.2",
