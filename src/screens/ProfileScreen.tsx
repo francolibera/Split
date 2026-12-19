@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from "@tanstack/react-query";
 import {
   View,
   Text,
@@ -7,22 +7,36 @@ import {
   ActivityIndicator,
   Button,
   StyleSheet,
-} from 'react-native';
-import type { CompositeScreenProps } from '@react-navigation/native';
-import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { MainTabParamList, RootStackParamList } from '../types/navigation';
-import { getUserProfileById } from '../services/splitApi';
-import { useTheme } from '../context/ThemeContext';
+} from "react-native";
+import type { CompositeScreenProps } from "@react-navigation/native";
+import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { MainTabParamList, RootStackParamList } from "../types/navigation";
+import { getUserProfileById } from "../services/splitApi";
+import { useTheme } from "../context/ThemeContext";
 
 type ProfileScreenProps = CompositeScreenProps<
-  BottomTabScreenProps<MainTabParamList, 'Profile'>,
+  BottomTabScreenProps<MainTabParamList, "Profile">,
   NativeStackScreenProps<RootStackParamList>
 >;
 
 export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
-  const userId = route.params?.userId ?? 'u1';
+  const userId = route.params?.userId ?? "u1";
   const { theme } = useTheme();
+
+  //  const userId = useAppSelector(getUserId); // Redux
+  // const userId = getUserId(store.getState())
+
+  /*
+  const getUserColor = ()=> {
+    const foo = getUserColorFromID(userId)
+  }
+  
+  const getUserColor = ()=> {
+    const userId = getUserId(store.getState());
+    const foo = getUserColorFromID(userId)
+  }
+    */
 
   const {
     data: profile,
@@ -32,7 +46,7 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
     refetch,
     isRefetching,
   } = useQuery({
-    queryKey: ['userProfile', userId],
+    queryKey: ["userProfile", userId],
     queryFn: () => getUserProfileById(userId),
   });
 
@@ -41,7 +55,10 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
       <View
         style={[
           styles.centered,
-          { backgroundColor: theme.colors.background, padding: theme.spacing.md },
+          {
+            backgroundColor: theme.colors.background,
+            padding: theme.spacing.md,
+          },
         ]}
       >
         <ActivityIndicator size="large" color={theme.colors.primary} />
@@ -57,12 +74,15 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
       <View
         style={[
           styles.centered,
-          { backgroundColor: theme.colors.background, padding: theme.spacing.md },
+          {
+            backgroundColor: theme.colors.background,
+            padding: theme.spacing.md,
+          },
         ]}
       >
         <Text style={[styles.errorText, { color: theme.colors.danger }]}>
-          Ocurrió un error:{' '}
-          {error instanceof Error ? error.message : 'Perfil no disponible'}
+          Ocurrió un error:{" "}
+          {error instanceof Error ? error.message : "Perfil no disponible"}
         </Text>
         <Button
           title="Reintentar"
@@ -78,7 +98,7 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
   const getMemberNames = (memberIds: string[]) =>
     memberIds
       .map((id) => allUsers.find((u) => u.id === id)?.name ?? id)
-      .join(', ');
+      .join(", ");
 
   return (
     <View
@@ -140,7 +160,7 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
               },
             ]}
             onPress={() =>
-              navigation.navigate('Details', {
+              navigation.navigate("Details", {
                 groupId: item.id,
               })
             }
@@ -156,7 +176,10 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
             <Text
               style={[
                 styles.cardSubtitle,
-                { color: theme.colors.textSecondary, fontSize: theme.fontSize.sm },
+                {
+                  color: theme.colors.textSecondary,
+                  fontSize: theme.fontSize.sm,
+                },
               ]}
             >
               Integrantes: {getMemberNames(item.memberIds)}
@@ -164,7 +187,9 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
           </Pressable>
         )}
         ListEmptyComponent={
-          <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
+          <Text
+            style={[styles.infoText, { color: theme.colors.textSecondary }]}
+          >
             No pertenecés a ningún grupo.
           </Text>
         }
@@ -175,14 +200,14 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  centered: { flex: 1, justifyContent: "center", alignItems: "center" },
   profileCard: { borderRadius: 10, marginBottom: 20, borderWidth: 1 },
-  name: { fontWeight: '700' },
+  name: { fontWeight: "700" },
   email: { marginTop: 4 },
-  sectionTitle: { fontWeight: '600', marginBottom: 12 },
+  sectionTitle: { fontWeight: "600", marginBottom: 12 },
   card: { borderRadius: 10, marginBottom: 12, borderWidth: 1 },
-  cardTitle: { fontWeight: '600' },
+  cardTitle: { fontWeight: "600" },
   cardSubtitle: { marginTop: 4 },
-  infoText: { fontSize: 15, marginTop: 10, textAlign: 'center' },
-  errorText: { fontSize: 15, marginBottom: 12, textAlign: 'center' },
+  infoText: { fontSize: 15, marginTop: 10, textAlign: "center" },
+  errorText: { fontSize: 15, marginBottom: 12, textAlign: "center" },
 });
