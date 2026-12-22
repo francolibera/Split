@@ -12,15 +12,16 @@ import {
 import { calculateGroupBalances, simplifyDebts } from '../domain/debtCalculator';
 import { useQuery } from '@tanstack/react-query';
 import { getGroupsDetailById } from '../services/splitApi';
-import { useFavoritesStore } from '../store/useFavoritesStore';
 import { useTheme } from '../context/ThemeContext';
+import {useAppSelector, useAppDispatch} from '../store/hooks'
+import {toggleFavorite} from '../store/slices/favoriteSlice'
 
 type DetailsScreenProps = NativeStackScreenProps<RootStackParamList, 'Details'>;
 
 export function DetailsScreen({ route }: DetailsScreenProps) {
   const { groupId } = route.params;
-  const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
-  const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
+  const favoriteIds = useAppSelector((state) => state.favorites.favoriteIds);
+  const dispatch = useAppDispatch();
   const isFav = favoriteIds.includes(groupId);
   const { theme } = useTheme();
 
@@ -104,7 +105,7 @@ export function DetailsScreen({ route }: DetailsScreenProps) {
               >
                 {group?.name}
               </Text>
-              <Pressable onPress={() => toggleFavorite(group.id)} hitSlop={8}>
+              <Pressable onPress={() => dispatch(toggleFavorite(group.id))} hitSlop={8}>
                 <Text style={[styles.star, { color: theme.colors.star }]}>
                   {isFav ? '★' : '☆'}
                 </Text>

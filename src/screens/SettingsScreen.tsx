@@ -1,7 +1,8 @@
 import { View, Text, Pressable, Button, Alert, StyleSheet } from 'react-native';
-import { useFavoritesStore } from '../store/useFavoritesStore';
 import { useTheme } from '../context/ThemeContext';
 import type { ThemeMode } from '../theme/themes';
+import {useAppSelector, useAppDispatch} from '../store/hooks'
+import {clearFavorites} from '../store/slices/favoriteSlice'
 
 const THEME_OPTIONS: { label: string; value: ThemeMode }[] = [
   { label: 'Sistema', value: 'system' },
@@ -11,8 +12,8 @@ const THEME_OPTIONS: { label: string; value: ThemeMode }[] = [
 
 export function SettingsScreen() {
   const { theme, mode, setMode } = useTheme();
-  const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
-  const clearFavorites = useFavoritesStore((state) => state.clearFavorites);
+  const favoriteIds = useAppSelector((state) => state.favorites.favoriteIds);
+  const dispatch = useAppDispatch();
 
   const handleConfirmClear = () => {
     Alert.alert(
@@ -23,7 +24,7 @@ export function SettingsScreen() {
         {
           text: 'Borrar',
           style: 'destructive',
-          onPress: () => clearFavorites(),
+          onPress: () => dispatch(clearFavorites()),
         },
       ]
     );

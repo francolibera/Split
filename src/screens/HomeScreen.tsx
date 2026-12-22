@@ -13,8 +13,10 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { MainTabParamList, RootStackParamList } from '../types/navigation';
 import { getGroups } from '../services/splitApi';
-import { useFavoritesStore } from '../store/useFavoritesStore';
 import { useTheme } from '../context/ThemeContext';
+import {useAppSelector, useAppDispatch} from '../store/hooks'
+import {toggleFavorite} from '../store/slices/favoriteSlice'
+
 
 type HomeScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Home'>,
@@ -23,8 +25,9 @@ type HomeScreenProps = CompositeScreenProps<
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
   const { theme } = useTheme();
-  const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
-  const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
+  const favoriteIds = useAppSelector((state) => state.favorites.favoriteIds);
+  const dispatch = useAppDispatch();
+
 
   const {
     data: groups = [],
@@ -125,7 +128,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
                 <Pressable
                   onPress={(e) => {
                     e.stopPropagation();
-                    toggleFavorite(item.id);
+                    dispatch(toggleFavorite(item.id));
                   }}
                   hitSlop={8}
                 >
