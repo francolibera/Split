@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
 import {store } from "./src/store/store";
 import { FavoritesPersistence } from './src/store/FavoritesPersistence';
+import { ThemePersistence } from './src/store/ThemePersistence';
 
 const queryClient = new QueryClient();
 
@@ -13,6 +14,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <Provider store = {store}>
         <FavoritesPersistence></FavoritesPersistence>
+        <ThemePersistence></ThemePersistence>
           <SafeAreaProvider>
               <NavigationContainer>
                 <RootNavigator />
