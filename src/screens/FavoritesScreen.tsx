@@ -13,8 +13,10 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { MainTabParamList, RootStackParamList } from '../types/navigation';
 import { getGroups } from '../services/splitApi';
-import { useFavoritesStore } from '../store/useFavoritesStore';
 import { useTheme } from '../context/ThemeContext';
+import {useAppSelector, useAppDispatch} from '../store/hooks'
+import {toggleFavorite} from '../store/slices/favoriteSlice'
+
 
 type FavoritesScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Favorites'>,
@@ -23,9 +25,9 @@ type FavoritesScreenProps = CompositeScreenProps<
 
 export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
   const { theme } = useTheme();
-  const favoriteIds = useFavoritesStore((state) => state.favoriteIds);
-  const hasHydrated = useFavoritesStore((state) => state.hasHydrated);
-  const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
+  const favoriteIds = useAppSelector((state) => state.favorites.favoriteIds);
+  const dispatch = useAppDispatch();
+  const hasHydrated = useAppSelector((state) => state.favorites.hasHydrated);
 
   const {
     data: groups = [],
@@ -121,7 +123,7 @@ export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
               <Pressable
                 onPress={(e) => {
                   e.stopPropagation();
-                  toggleFavorite(item.id);
+                  dispatch(toggleFavorite(item.id));
                 }}
                 hitSlop={8}
               >
