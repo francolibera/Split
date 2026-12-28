@@ -1,5 +1,4 @@
 import { User, Group, Expense } from '../types/domain';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const API_URL = "https://raw.githubusercontent.com/francolibera/Split/refs/heads/main/api/data.json";
 

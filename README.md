@@ -26,6 +26,8 @@ Aplicación móvil desarrollada con **React Native**, **Expo** y **TypeScript**.
 > **Último APK (Hito 8):** [Descargar APK](https://expo.dev/artifacts/eas/Y1djO7MrusMSYq7_qpdodu6Yp2vCPEGvoKMWLeU4oIs.apk)  
 > **Página del build:** [Ver en Expo](https://expo.dev/accounts/francolibera/projects/God/builds/e3b92cca-bebe-409e-bbcd-b6212064f070)
 
+> **Nota:** este APK corresponde al Hito 8. La migración a Redux Toolkit ya está en `main`, pero todavía no fue incluida en un nuevo build.
+
 1. Abrí el link de descarga desde tu teléfono Android.
 2. Descargá el archivo `.apk` y permití la instalación de apps de origen desconocido si el sistema lo pide.
 3. Abrí la app: debería aparecer con el nombre **Split**, su ícono propio y su splash screen.
@@ -42,7 +44,7 @@ adb install ruta/al/archivo.apk
 - 🔍 Pantalla de detalle que consulta el dato por `id`.
 - ⭐ Favoritos compartidos entre pantallas y persistidos en el dispositivo.
 - ⚙️ Pantalla de ajustes con opción para borrar favoritos.
-- 🎨 Tema claro, oscuro o automático según el sistema.
+- 🎨 Tema claro, oscuro o automático según el sistema, persistido en el dispositivo.
 - 📱 Build instalable para Android mediante EAS Build.
 
 ## 🛠️ Stack tecnológico
@@ -53,11 +55,18 @@ adb install ruta/al/archivo.apk
 | Lenguaje | TypeScript |
 | Navegación | React Navigation (stack + bottom tabs) |
 | Datos remotos | TanStack Query + `fetch` |
-| Estado global | Zustand |
-| Persistencia local | AsyncStorage |
-| Temas | Context API + `useColorScheme` |
+| Estado global | Redux Toolkit + React Redux |
+| Persistencia local | AsyncStorage (`StorePersistence`) |
+| Temas | Redux Toolkit + hook `useTheme` + `useColorScheme` |
 | Builds | EAS Build |
 | Tests | Vitest |
+
+### Arquitectura del estado
+
+- **Redux Toolkit** concentra el estado global de la app: `favorites` y `theme`.
+- **TanStack Query** maneja el estado del servidor (grupos, detalles y perfiles).
+- **`StorePersistence`** hidrata y guarda favoritos y tema en AsyncStorage.
+- **`useAppDispatch` y `useAppSelector`** (`src/store/hooks.ts`) son los hooks tipados para acceder a la store.
 
 ## 📋 Requisitos previos
 
@@ -128,13 +137,17 @@ Split/
 │   └── data.json              # Datos servidos como API
 ├── assets/                    # Íconos, splash e imágenes
 ├── src/
-│   ├── context/               # ThemeProvider y useTheme
+│   ├── context/               # Hook useTheme (tema respaldado por Redux)
 │   ├── data/                  # Datos de ejemplo
 │   ├── domain/                # Lógica de cálculo de deudas y tests
 │   ├── navigation/            # Stack y tabs de React Navigation
 │   ├── screens/               # Inicio, Detalle, Favoritos, Perfil, Ajustes
 │   ├── services/              # Consumo de la API
-│   ├── store/                 # Store de Zustand
+│   ├── store/                 # Store global de Redux Toolkit
+│   │   ├── slices/            # favoriteSlice y themeSlice
+│   │   ├── hooks.ts           # Hooks tipados de Redux
+│   │   ├── store.ts           # configureStore y tipos RootState/AppDispatch
+│   │   └── StorePersistence.tsx # Hidratación y persistencia con AsyncStorage
 │   ├── theme/                 # Temas claro y oscuro
 │   └── types/                 # Tipos de dominio y navegación
 ├── app.json                   # Configuración de Expo

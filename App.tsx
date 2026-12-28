@@ -5,19 +5,22 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
 import {store } from "./src/store/store";
 import { StorePersistence } from './src/store/StorePersistence';
+import { ThemedStatusBar } from './src/components/ThemedStatusBar';
 
 const queryClient = new QueryClient();
 
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Provider store = {store}>
-        <StorePersistence></StorePersistence>
+      <Provider store={store}>
+        <StorePersistence>
           <SafeAreaProvider>
-              <NavigationContainer>
-                <RootNavigator />
-              </NavigationContainer>
+            <ThemedStatusBar />
+            <NavigationContainer>
+              <RootNavigator />
+            </NavigationContainer>
           </SafeAreaProvider>
+        </StorePersistence>
       </Provider>
     </QueryClientProvider>
   );
