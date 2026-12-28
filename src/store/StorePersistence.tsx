@@ -3,7 +3,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAppDispatch, useAppSelector } from './hooks';
 import { setFavorites, setHasHydrated } from './slices/favoriteSlice';
 import { setThemeHasHydrated, setThemeMode } from './slices/themeSlice';
-import type { ThemeMode } from '../theme/themes';
+import { isThemeMode } from '../utils/theme';
+import {
+  selectFavoriteIds,
+  selectFavoritesHydrated,
+  selectThemeMode,
+  selectThemeHydrated,
+} from './selectors';
+
 
 const FAVORITES_KEY = 'favorites-storage';
 const LEGACY_FAVORITES_KEY = 'split-favorites-storage';
@@ -11,9 +18,7 @@ const LEGACY_FAVORITES_KEY = 'split-favorites-storage';
 const THEME_KEY = 'theme-mode-storage';
 const LEGACY_THEME_KEY = 'split-theme-mode';
 
-function isThemeMode(value: string): value is ThemeMode {
-  return value === 'system' || value === 'light' || value === 'dark';
-}
+
 
 function parseFavorites(raw: string): string[] | null {
   try {
@@ -45,11 +50,10 @@ export function StorePersistence({ children }: StorePersistenceProps) {
   const dispatch = useAppDispatch();
   const [isReady, setIsReady] = useState(false);
 
-  const favoriteIds = useAppSelector((state) => state.favorites.favoriteIds);
-  const favoritesHydrated = useAppSelector((state) => state.favorites.hasHydrated);
-
-  const mode = useAppSelector((state) => state.theme.mode);
-  const themeHydrated = useAppSelector((state) => state.theme.hasHydrated);
+  const favoriteIds = useAppSelector(selectFavoriteIds);
+  const favoritesHydrated = useAppSelector(selectFavoritesHydrated);
+  const mode = useAppSelector(selectThemeMode);
+  const themeHydrated = useAppSelector(selectThemeHydrated);
 
   useEffect(() => {
     const hydrate = async () => {

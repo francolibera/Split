@@ -1,8 +1,9 @@
 import { View, Text, Pressable, Button, Alert, StyleSheet } from 'react-native';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../hooks/useTheme';
 import type { ThemeMode } from '../theme/themes';
 import {useAppSelector, useAppDispatch} from '../store/hooks'
 import {clearFavorites} from '../store/slices/favoriteSlice'
+import { selectFavoriteIds } from '../store/selectors';
 
 const THEME_OPTIONS: { label: string; value: ThemeMode }[] = [
   { label: 'Sistema', value: 'system' },
@@ -12,7 +13,7 @@ const THEME_OPTIONS: { label: string; value: ThemeMode }[] = [
 
 export function SettingsScreen() {
   const { theme, mode, setMode } = useTheme();
-  const favoriteIds = useAppSelector((state) => state.favorites.favoriteIds);
+  const favoriteIds = useAppSelector(selectFavoriteIds);
   const dispatch = useAppDispatch();
 
   const handleConfirmClear = () => {

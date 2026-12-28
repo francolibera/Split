@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../hooks/useTheme';
 
 export function ThemedStatusBar() {
   const { theme } = useTheme();

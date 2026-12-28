@@ -13,7 +13,7 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { MainTabParamList, RootStackParamList } from '../types/navigation';
 import { getUserProfileById } from '../services/splitApi';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../hooks/useTheme';
 
 type ProfileScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Profile'>,

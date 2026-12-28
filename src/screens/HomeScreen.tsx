@@ -13,10 +13,10 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { MainTabParamList, RootStackParamList } from '../types/navigation';
 import { getGroups } from '../services/splitApi';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../hooks/useTheme';
 import {useAppSelector, useAppDispatch} from '../store/hooks'
 import {toggleFavorite} from '../store/slices/favoriteSlice'
-
+import { selectFavoriteIds } from '../store/selectors';
 
 type HomeScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Home'>,
@@ -25,7 +25,7 @@ type HomeScreenProps = CompositeScreenProps<
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
   const { theme } = useTheme();
-  const favoriteIds = useAppSelector((state) => state.favorites.favoriteIds);
+  const favoriteIds = useAppSelector(selectFavoriteIds);
   const dispatch = useAppDispatch();
 
 

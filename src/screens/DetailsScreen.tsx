@@ -12,17 +12,17 @@ import {
 import { calculateGroupBalances, simplifyDebts } from '../domain/debtCalculator';
 import { useQuery } from '@tanstack/react-query';
 import { getGroupsDetailById } from '../services/splitApi';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../hooks/useTheme';
 import {useAppSelector, useAppDispatch} from '../store/hooks'
 import {toggleFavorite} from '../store/slices/favoriteSlice'
+import { selectIsFavorite } from '../store/selectors';
 
 type DetailsScreenProps = NativeStackScreenProps<RootStackParamList, 'Details'>;
 
 export function DetailsScreen({ route }: DetailsScreenProps) {
   const { groupId } = route.params;
-  const favoriteIds = useAppSelector((state) => state.favorites.favoriteIds);
   const dispatch = useAppDispatch();
-  const isFav = favoriteIds.includes(groupId);
+  const isFav = useAppSelector(selectIsFavorite(groupId));
   const { theme } = useTheme();
 
   const {
