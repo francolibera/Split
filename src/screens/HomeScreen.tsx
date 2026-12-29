@@ -7,15 +7,15 @@ import {
   Button,
   ActivityIndicator,
 } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { MainTabParamList, RootStackParamList } from '../types/navigation';
-import { getGroups } from '../services/splitApi';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../hooks/useTheme';
 import {useAppSelector, useAppDispatch} from '../store/hooks'
 import {toggleFavorite} from '../store/slices/favoriteSlice'
+import { selectFavoriteIds } from '../store/selectors';
+import { useGroups } from '../hooks/queries/useGroups';
 
 
 type HomeScreenProps = CompositeScreenProps<
@@ -25,7 +25,7 @@ type HomeScreenProps = CompositeScreenProps<
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
   const { theme } = useTheme();
-  const favoriteIds = useAppSelector((state) => state.favorites.favoriteIds);
+  const favoriteIds = useAppSelector(selectFavoriteIds);
   const dispatch = useAppDispatch();
 
 
@@ -36,10 +36,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     error,
     refetch,
     isRefetching,
-  } = useQuery({
-    queryKey: ['groups'],
-    queryFn: getGroups,
-  });
+  } = useGroups();
 
   if (isLoading) {
     return (

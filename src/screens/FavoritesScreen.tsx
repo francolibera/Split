@@ -7,16 +7,15 @@ import {
   Button,
   StyleSheet,
 } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { MainTabParamList, RootStackParamList } from '../types/navigation';
-import { getGroups } from '../services/splitApi';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../hooks/useTheme';
 import {useAppSelector, useAppDispatch} from '../store/hooks'
 import {toggleFavorite} from '../store/slices/favoriteSlice'
-
+import { selectFavoriteIds, selectFavoritesHydrated } from '../store/selectors';
+import { useGroups} from '../hooks/queries/useGroups'
 
 type FavoritesScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Favorites'>,
@@ -25,9 +24,9 @@ type FavoritesScreenProps = CompositeScreenProps<
 
 export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
   const { theme } = useTheme();
-  const favoriteIds = useAppSelector((state) => state.favorites.favoriteIds);
+  const favoriteIds = useAppSelector(selectFavoriteIds);
   const dispatch = useAppDispatch();
-  const hasHydrated = useAppSelector((state) => state.favorites.hasHydrated);
+  const hasHydrated = useAppSelector(selectFavoritesHydrated);
 
   const {
     data: groups = [],
@@ -36,10 +35,7 @@ export function FavoritesScreen({ navigation }: FavoritesScreenProps) {
     error,
     refetch,
     isRefetching,
-  } = useQuery({
-    queryKey: ['groups'],
-    queryFn: getGroups,
-  });
+  } = useGroups();
 
   if (isLoading || !hasHydrated) {
     return (
