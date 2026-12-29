@@ -45,6 +45,7 @@ adb install ruta/al/archivo.apk
 - ⭐ Favoritos compartidos entre pantallas y persistidos en el dispositivo.
 - ⚙️ Pantalla de ajustes con opción para borrar favoritos.
 - 🎨 Tema claro, oscuro o automático según el sistema, persistido en el dispositivo.
+- 🔄 Migración automática de favoritos y tema guardados con la versión anterior.
 - 📱 Build instalable para Android mediante EAS Build.
 
 ## 🛠️ Stack tecnológico
@@ -56,17 +57,19 @@ adb install ruta/al/archivo.apk
 | Navegación | React Navigation (stack + bottom tabs) |
 | Datos remotos | TanStack Query + `fetch` |
 | Estado global | Redux Toolkit + React Redux |
-| Persistencia local | AsyncStorage (`StorePersistence`) |
+| Persistencia local | AsyncStorage (`StorePersistence` + migración de claves) |
 | Temas | Redux Toolkit + hook `useTheme` + `useColorScheme` |
+| Calidad | ESLint + Prettier |
 | Builds | EAS Build |
 | Tests | Vitest |
 
-### Arquitectura del estado
+### Arquitectura del estado y los datos
 
-- **Redux Toolkit** concentra el estado global de la app: `favorites` y `theme`.
-- **TanStack Query** maneja el estado del servidor (grupos, detalles y perfiles).
-- **`StorePersistence`** hidrata y guarda favoritos y tema en AsyncStorage.
-- **`useAppDispatch` y `useAppSelector`** (`src/store/hooks.ts`) son los hooks tipados para acceder a la store.
+- **Redux Toolkit** concentra el estado global de la app: `favorites` y `theme`, organizados en slices con acciones, selectores y hooks tipados (`useAppDispatch` / `useAppSelector`).
+- **TanStack Query** maneja el estado del servidor mediante hooks (`useGroups`, `useGroupDetail`, `useUserProfile`) que consumen los servicios de `src/services/`.
+- **`apiClient`** centraliza el acceso a la API y los servicios (`groupsService` y `usersService`) agrupan las operaciones por recurso.
+- **`StorePersistence`** hidrata y guarda favoritos y tema en AsyncStorage antes de renderizar la app, incluyendo la migración de las claves anteriores usadas por Zustand.
+- **`AppProviders`** compone React Query, Redux, la hidratación, el área segura y el `StatusBar` adaptado al tema.
 
 ## 📋 Requisitos previos
 
@@ -101,7 +104,8 @@ Una vez iniciado el servidor de Expo:
 | `pnpm android` | Inicia Expo y abre la app en Android. |
 | `pnpm ios` | Inicia Expo y abre la app en iOS. |
 | `pnpm web` | Inicia Expo en modo web. |
-| `pnpm test` | Ejecuta los tests con Vitest. |
+| `pnpm test` | Ejecuta los tests con Vitest (dominio, Redux y persistencia). |
+| `pnpm lint` | Ejecuta ESLint con la configuración de Expo. |
 | `npx tsc --noEmit` | Verifica los tipos de TypeScript. |
 
 ## 📦 Generar un APK
@@ -137,21 +141,27 @@ Split/
 │   └── data.json              # Datos servidos como API
 ├── assets/                    # Íconos, splash e imágenes
 ├── src/
-│   ├── context/               # Hook useTheme (tema respaldado por Redux)
-│   ├── data/                  # Datos de ejemplo
+│   ├── components/            # Componentes reutilizables (ThemedStatusBar)
 │   ├── domain/                # Lógica de cálculo de deudas y tests
+│   ├── hooks/                 # Hooks de la app y de queries
+│   │   ├── queries/           # useGroups, useGroupDetail, useUserProfile, queryKeys
+│   │   └── useTheme.ts        # Tema claro/oscuro respaldado por Redux
 │   ├── navigation/            # Stack y tabs de React Navigation
+│   ├── providers/             # AppProviders
 │   ├── screens/               # Inicio, Detalle, Favoritos, Perfil, Ajustes
-│   ├── services/              # Consumo de la API
+│   ├── services/              # apiClient, groupsService y usersService
 │   ├── store/                 # Store global de Redux Toolkit
-│   │   ├── slices/            # favoriteSlice y themeSlice
+│   │   ├── slices/            # favoriteSlice, themeSlice y sus tests
 │   │   ├── hooks.ts           # Hooks tipados de Redux
+│   │   ├── selectors.ts       # Selectores de favoritos y tema
 │   │   ├── store.ts           # configureStore y tipos RootState/AppDispatch
 │   │   └── StorePersistence.tsx # Hidratación y persistencia con AsyncStorage
 │   ├── theme/                 # Temas claro y oscuro
-│   └── types/                 # Tipos de dominio y navegación
+│   ├── types/                 # Tipos de dominio y navegación
+│   └── utils/                 # isThemeMode, parseFavorites y claves de storage
 ├── app.json                   # Configuración de Expo
 ├── eas.json                   # Perfiles de EAS Build
+├── eslint.config.js           # Configuración de ESLint
 ├── App.tsx
 └── NOTAS.md                   # Apuntes de los fundamentos
 ```
