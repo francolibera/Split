@@ -10,12 +10,11 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { calculateGroupBalances, simplifyDebts } from '../domain/debtCalculator';
-import { useQuery } from '@tanstack/react-query';
-import { getGroupsDetailById } from '../services/splitApi';
 import { useTheme } from '../hooks/useTheme';
 import {useAppSelector, useAppDispatch} from '../store/hooks'
 import {toggleFavorite} from '../store/slices/favoriteSlice'
 import { selectIsFavorite } from '../store/selectors';
+import { useGroupDetail } from '../hooks/queries/useGroupDetail';
 
 type DetailsScreenProps = NativeStackScreenProps<RootStackParamList, 'Details'>;
 
@@ -32,10 +31,7 @@ export function DetailsScreen({ route }: DetailsScreenProps) {
     error,
     refetch,
     isRefetching,
-  } = useQuery({
-    queryKey: ['groupDetail', groupId],
-    queryFn: () => getGroupsDetailById(groupId),
-  });
+  } = useGroupDetail(groupId);
 
   if (isLoading) {
     return (

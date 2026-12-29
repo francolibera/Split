@@ -7,16 +7,16 @@ import {
   Button,
   ActivityIndicator,
 } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { MainTabParamList, RootStackParamList } from '../types/navigation';
-import { getGroups } from '../services/splitApi';
 import { useTheme } from '../hooks/useTheme';
 import {useAppSelector, useAppDispatch} from '../store/hooks'
 import {toggleFavorite} from '../store/slices/favoriteSlice'
 import { selectFavoriteIds } from '../store/selectors';
+import { useGroups } from '../hooks/queries/useGroups';
+
 
 type HomeScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Home'>,
@@ -36,10 +36,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     error,
     refetch,
     isRefetching,
-  } = useQuery({
-    queryKey: ['groups'],
-    queryFn: getGroups,
-  });
+  } = useGroups();
 
   if (isLoading) {
     return (

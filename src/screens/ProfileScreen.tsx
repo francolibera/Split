@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import {
   View,
   Text,
@@ -12,8 +11,9 @@ import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { MainTabParamList, RootStackParamList } from '../types/navigation';
-import { getUserProfileById } from '../services/splitApi';
 import { useTheme } from '../hooks/useTheme';
+import {useUserProfile} from '../hooks/queries/useUserProfile'
+
 
 type ProfileScreenProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Profile'>,
@@ -31,10 +31,7 @@ export function ProfileScreen({ route, navigation }: ProfileScreenProps) {
     error,
     refetch,
     isRefetching,
-  } = useQuery({
-    queryKey: ['userProfile', userId],
-    queryFn: () => getUserProfileById(userId),
-  });
+  } = useUserProfile(userId);
 
   if (isLoading) {
     return (
